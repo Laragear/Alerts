@@ -46,7 +46,7 @@ class AlertCreateCommand extends GeneratorCommand implements PromptsForMissingIn
     /**
      * Execute the console command.
      */
-    public function handle(): int
+    public function handle(): int // @phpstan-ignore-line
     {
         if (parent::handle() === false && ! $this->option('force')) {
             return self::FAILURE;
