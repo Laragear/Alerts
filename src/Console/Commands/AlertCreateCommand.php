@@ -46,17 +46,17 @@ class AlertCreateCommand extends GeneratorCommand implements PromptsForMissingIn
     /**
      * Execute the console command.
      */
-    public function handle(): bool
+    public function handle(): int
     {
         if (parent::handle() === false && ! $this->option('force')) {
-            return false;
+            return self::FAILURE;
         }
 
         if (! $this->withoutView()) {
             $this->writeBladeView();
         }
 
-        return true;
+        return self::SUCCESS;
     }
 
     /**
@@ -64,7 +64,7 @@ class AlertCreateCommand extends GeneratorCommand implements PromptsForMissingIn
      */
     protected function withoutView(): bool
     {
-        return $this->option('no-view') || strtolower($this->option('view')) === 'false';
+        return $this->option('no-view') || strtolower((string) $this->option('view')) === 'false';
     }
 
     /**
@@ -150,7 +150,8 @@ class AlertCreateCommand extends GeneratorCommand implements PromptsForMissingIn
     {
         return [
             ['force', 'f', InputOption::VALUE_NONE, 'Create the class even if the alert already exists'],
-            ['view', null, InputOption::VALUE_NONE | InputOption::VALUE_NEGATABLE, 'Specify a view name, or use "--no-view" or "false" to skip creating it.'],
+            ['view', null, InputOption::VALUE_REQUIRED, 'Specify a view name, or use "false" to skip creating it'],
+            ['no-view', null, InputOption::VALUE_NONE, 'Skip creating the view'],
         ];
     }
 }

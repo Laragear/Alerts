@@ -14,14 +14,14 @@ class {{ class }} extends Alert
      */
     public function text(string $message): static
     {
-        return $this->set('text', e($message));
+        return $this->set('body', e($message));
     }
 
     /**
      * @inheritDoc
      */
-    public function toHtml()
+    public function toHtml(): mixed
     {
-        {{ view }};
+        return {{ view }};
     }
 }

@@ -2,6 +2,7 @@
 
 namespace Tests\Console\Commands;
 
+use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\File;
 use Tests\TestCase;
 
@@ -114,18 +115,6 @@ BLADE, $content);
         static::assertFileDoesNotExist($this->app->viewPath('alerts/my-custom-alert.blade.php'));
     }
 
-    public function test_creates_alert_without_view_using_false(): void
-    {
-        $this->artisan('alert:create', [
-            'name' => 'MyCustomAlert',
-            '--view' => false,
-        ]);
-
-        $content = File::get(app_path('Alerts/MyCustomAlert.php'));
-
-        static::assertStringContainsString('parent::toHtml();', $content);
-    }
-
     public function test_creates_alert_without_view_using_false_as_name(): void
     {
         $this->artisan('alert:create', [
@@ -136,5 +125,38 @@ BLADE, $content);
         $content = File::get(app_path('Alerts/MyCustomAlert.php'));
 
         static::assertStringContainsString('parent::toHtml();', $content);
+    }
+
+    public function test_exits_with_success_code(): void
+    {
+        $this->artisan('alert:create', ['name' => 'MyCustomAlert'])->assertExitCode(0);
+    }
+
+    public function test_exits_with_failure_code_when_alert_already_exists(): void
+    {
+        $this->artisan('alert:create', ['name' => 'MyCustomAlert'])->assertExitCode(0);
+        $this->artisan('alert:create', ['name' => 'MyCustomAlert'])->assertExitCode(1);
+    }
+
+    public function test_view_option_accepts_a_value_in_the_real_console(): void
+    {
+        $definition = $this->app[Kernel::class]->all()['alert:create']->getDefinition();
+
+        static::assertTrue($definition->getOption('view')->acceptValue());
+        static::assertTrue($definition->hasOption('no-view'));
+    }
+
+    public function test_generated_alert_renders_the_view_with_its_text(): void
+    {
+        $this->artisan('alert:create', ['name' => 'RenderedAlert']);
+
+        require_once app_path('Alerts/RenderedAlert.php');
+
+        $this->app['view']->addLocation($this->app->viewPath());
+
+        static::assertStringContainsString(
+            'hello',
+            (string) \App\Alerts\RenderedAlert::make()->text('hello')->toHtml()
+        );
     }
 }
