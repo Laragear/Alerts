@@ -2,8 +2,6 @@
 
 namespace Laragear\Alerts\Facades;
 
-use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Facade;
 use Laragear\Alerts\Bag;
 use Laragear\Alerts\Testing\Fakes\BagFake;
@@ -35,9 +33,7 @@ class Alert extends Facade
      */
     public static function fake(): BagFake
     {
-        $fake = static::getFacadeApplication()->make(BagFake::class, [
-            'tags' => Arr::wrap(Config::get('alerts.tags')),
-        ]);
+        $fake = static::getFacadeApplication()->make(BagFake::class);
 
         static::swap($fake);
 

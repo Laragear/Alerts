@@ -18,9 +18,9 @@ class BagFake extends Bag
     /**
      * @inheritDoc
      */
-    public function __construct(array $tags, array $persisted = [])
+    public function __construct(array $persisted = [], array $alerts = [])
     {
-        parent::__construct($tags, new Collection($persisted)); // @phpstan-ignore-line
+        parent::__construct($persisted, new Collection($alerts)); // @phpstan-ignore-line
 
         $this->added = $this->alerts;
     }
