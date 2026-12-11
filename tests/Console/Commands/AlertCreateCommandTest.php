@@ -115,6 +115,18 @@ BLADE, $content);
         static::assertFileDoesNotExist($this->app->viewPath('alerts/my-custom-alert.blade.php'));
     }
 
+    public function test_creates_alert_without_view_using_false(): void
+    {
+        $this->artisan('alert:create', [
+            'name' => 'MyCustomAlert',
+            '--view' => false,
+        ]);
+
+        $content = File::get(app_path('Alerts/MyCustomAlert.php'));
+
+        static::assertStringContainsString('parent::toHtml();', $content);
+    }
+
     public function test_creates_alert_without_view_using_false_as_name(): void
     {
         $this->artisan('alert:create', [

@@ -64,7 +64,9 @@ class AlertCreateCommand extends GeneratorCommand implements PromptsForMissingIn
      */
     protected function withoutView(): bool
     {
-        return $this->option('no-view') || strtolower((string) $this->option('view')) === 'false';
+        return $this->option('no-view')
+            || $this->option('view') === false
+            || strtolower((string) $this->option('view')) === 'false';
     }
 
     /**
