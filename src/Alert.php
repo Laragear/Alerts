@@ -71,7 +71,12 @@ abstract class Alert implements Arrayable, Jsonable, JsonSerializable, Htmlable
      */
     public function persistAs(string $key): static
     {
-        $this->alertBag->markPersisted($this->persistenceKey = $key, $this->index);
+        $this->persistenceKey = $key;
+
+        // An alert not yet in the bag gets mapped by the bag once it is added.
+        if (isset($this->alertBag)) {
+            $this->alertBag->markPersisted($key, $this->index);
+        }
 
         return $this;
     }
@@ -81,7 +86,9 @@ abstract class Alert implements Arrayable, Jsonable, JsonSerializable, Htmlable
      */
     public function abandon(string $key): static
     {
-        $this->alertBag->abandon($key);
+        if (isset($this->alertBag)) {
+            $this->alertBag->abandon($key);
+        }
 
         $this->persistenceKey = null;
 
@@ -258,7 +265,7 @@ abstract class Alert implements Arrayable, Jsonable, JsonSerializable, Htmlable
      */
     public function getAlertBag(): ?Bag
     {
-        return $this->alertBag;
+        return $this->alertBag ?? null;
     }
 
     /**
