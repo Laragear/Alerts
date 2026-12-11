@@ -50,7 +50,7 @@ class AlertChannelTest extends PHPUnit
         AlertNotification::$return = ['test'];
 
         $this->expectException(TypeError::class);
-        $this->expectExceptionMessage('The toAlert() method must return a Laragear\Alert\Alert instance, array issued.');
+        $this->expectExceptionMessage('The toAlert() method must return a Laragear\Alerts\Alert instance, array issued.');
 
         $channel->send((object) [], new AlertNotification());
     }

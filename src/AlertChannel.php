@@ -36,7 +36,7 @@ class AlertChannel
 
         if (! $alert instanceof Alert) {
             throw new TypeError(
-                vsprintf('The toAlert() method must return a Laragear\Alert\Alert instance, %s issued.', [
+                vsprintf('The toAlert() method must return a Laragear\Alerts\Alert instance, %s issued.', [
                     is_object($alert) ? get_class($alert) : gettype($alert),
                 ])
             );
