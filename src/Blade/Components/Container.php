@@ -7,11 +7,15 @@ use Illuminate\View\Component;
 use Laragear\Alerts\Alert;
 use Laragear\Alerts\Bag;
 
+use function array_filter;
 use function array_map;
+use function array_values;
 use function explode;
 use function get_class;
 use function in_array;
 use function is_string;
+use function ltrim;
+use function trim;
 use function view;
 
 class Container extends Component
@@ -25,8 +29,13 @@ class Container extends Component
     {
         // Normalize the filters if the developer passed a string with comma-separated class names.
         if (is_string($this->filter)) {
-            $this->filter = array_map('trim', explode(',', $this->filter));
+            $this->filter = explode(',', $this->filter);
         }
+
+        // Class names are compared without a leading backslash, and empty names are ignored.
+        $this->filter = array_values(array_filter(array_map(
+            static fn (string $class): string => ltrim(trim($class), '\\'), $this->filter
+        )));
     }
 
     /**

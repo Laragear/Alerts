@@ -71,4 +71,26 @@ EOT
             (string) $this->blade('<div class="container"><x-alerts-container filter="Invalid"/></div>')
         );
     }
+
+    public function test_filter_accepts_leading_backslash(): void
+    {
+        $this->bag->add([new TestAlertWithView(), new TestAlert()]);
+
+        static::assertStringContainsString(
+            'itrenders',
+            (string) $this->blade('<x-alerts-container filter="\\Tests\Fixtures\TestAlertWithView"/>')
+        );
+
+        static::assertStringContainsString(
+            'itrenders',
+            (string) $this->blade('<x-alerts-container filter="\\Missing, \\Tests\Fixtures\TestAlertWithView"/>')
+        );
+    }
+
+    public function test_empty_filter_renders_all_alerts(): void
+    {
+        $this->bag->add(new TestAlertWithView());
+
+        static::assertStringContainsString('itrenders', (string) $this->blade('<x-alerts-container filter=""/>'));
+    }
 }
