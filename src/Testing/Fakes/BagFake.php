@@ -20,7 +20,7 @@ class BagFake extends Bag
      */
     public function __construct(array $persisted = [], array $alerts = [])
     {
-        parent::__construct($persisted, new Collection($alerts)); // @phpstan-ignore-line
+        parent::__construct($persisted, new Collection($alerts));
 
         $this->added = $this->alerts;
     }
