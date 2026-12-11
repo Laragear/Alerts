@@ -20,7 +20,7 @@ class AlertsServiceProvider extends ServiceProvider
         $this->mergeConfigFrom(static::CONFIG, 'alerts');
 
         $this->app->singleton(Bag::class, static function (Application $app): Bag {
-            return new Bag((array) $app->make('config')->get('alerts.tags', ['default']));
+            return new Bag();
         });
 
         $this->app->bind(

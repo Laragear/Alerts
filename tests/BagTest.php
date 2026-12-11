@@ -5,6 +5,7 @@
 namespace Tests;
 
 use Laragear\Alerts\Bag;
+use Laragear\Alerts\Facades\Alert;
 use Tests\Fixtures\TestAlert;
 
 class BagTest extends TestCase
@@ -16,6 +17,18 @@ class BagTest extends TestCase
         parent::setUp();
 
         $this->bag = $this->app[Bag::class];
+    }
+
+    public function test_bag_starts_without_persisted_keys(): void
+    {
+        static::assertSame([], $this->bag->getPersisted());
+    }
+
+    public function test_fake_bag_starts_without_persisted_keys_even_with_tags_config(): void
+    {
+        $this->app['config']->set('alerts.tags', ['foo']);
+
+        static::assertSame([], Alert::fake()->getPersisted());
     }
 
     public function test_adds_new_alert_to_bag(): void
