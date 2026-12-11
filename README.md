@@ -235,13 +235,13 @@ FluxCallout::push(['title' => 'Your disk size is almost full'])
 >
 > Setting a persistent alert replaces any previous set with the same key.
 
-Once you're done, you can delete the persistent Alert using `abandon()` method directly from the helper using the key of the persisted Alert. For example, we can abandon the previous alert if the disk is no longer full.
+Once you're done, you can delete the persistent Alert using the `abandon()` method of the `Alert` facade with the key of the persisted Alert. For example, we can abandon the previous alert if the disk is no longer full.
 
 ```php
-use App\Alerts\FluxCallout;
+use Laragear\Alerts\Facades\Alert;
 
 if ($disk->notFull()) {
-    FluxCallout::abandon('disk.full');
+    Alert::abandon('disk.full');
 }
 ```
 
@@ -271,19 +271,19 @@ public function toHtml()
 }
 ```
 
-The container view is set as `laragear::alerts.container`. You're free to change the container as you see fit for your application.
+The container view is set as `alerts::container`. You're free to change the container as you see fit for your application.
 
 ### Filter by class
 
-When using the [Alerts directive](#rendering), all the alerts will be rendered in the order these were instanced.
+When using the [container component](#rendering), all the alerts will be rendered in the order these were instanced.
 
-You can _filter_ the alerts to be rendered using the `filter` attribute of the directive. Only matching FQN names of the classes alerts will be rendered.
+You can _filter_ the alerts to be rendered using the `filter` attribute of the component. Only matching FQN names of the classes alerts will be rendered.
 
 ```bladehtml
 <!-- Only show system-wide alerts -->
 <x-alerts-container filter="\App\Alerts\SystemAlert" />
 
-<!-- Show everything except global alerts and system-wide alerts -->
+<!-- Only show global alerts and system-wide alerts -->
 <x-alerts-container filter="\App\Alerts\GlobalAlert,\App\Alerts\SystemAlert" />
 ```
 
@@ -421,7 +421,7 @@ Alerts can be serialized into an array and a JSON string automatically, using `t
 
 ### Receiving JSON Alerts
 
-Sometimes your application may receive a JSON Alert from an external service using this package. You can quickly add this JSON as an Alert to your application using the `fromJson()` method.
+Sometimes your application may receive a JSON Alert from an external service using this package. You can add this JSON as Alerts to your application by passing each item to the `push()` method.
 
 ```json
 {
@@ -564,7 +564,7 @@ The following assertions are available:
 | `assertHas($count)`       | Check if the alert bag contains the exact amount of alerts.            |
 | `assertHasPersistent()`   | Check if the alert bag contains at least one persistent alert.         |
 | `assertHasNoPersistent()` | Check if the alert bag doesn't contains a persistent alert.            |
-| `assertPersistentCount()` | Check if the alert bag contains the exact amount of persistent alerts. |
+| `assertPersisted($key)`   | Check if the alert bag contains a persistent alert with the given key. |
 
 ### Asserting specific alerts
 
