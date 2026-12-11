@@ -19,6 +19,18 @@ class BagTest extends TestCase
         $this->bag = $this->app[Bag::class];
     }
 
+    public function test_bag_starts_without_persisted_keys(): void
+    {
+        static::assertSame([], $this->bag->getPersisted());
+    }
+
+    public function test_fake_bag_starts_without_persisted_keys_even_with_tags_config(): void
+    {
+        $this->app['config']->set('alerts.tags', ['foo']);
+
+        static::assertSame([], Alert::fake()->getPersisted());
+    }
+
     public function test_adds_new_alert_to_bag(): void
     {
         $alert = TestAlert::push();
@@ -58,17 +70,5 @@ class BagTest extends TestCase
 
         static::assertTrue($this->bag->hasPersistent('foo'));
         static::assertFalse($this->bag->hasPersistent('bar'));
-    }
-
-    public function test_bag_starts_without_persisted_keys(): void
-    {
-        static::assertSame([], $this->bag->getPersisted());
-    }
-
-    public function test_fake_bag_starts_without_persisted_keys_even_with_tags_config(): void
-    {
-        $this->app['config']->set('alerts.tags', ['foo']);
-
-        static::assertSame([], Alert::fake()->getPersisted());
     }
 }
