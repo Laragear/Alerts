@@ -6,6 +6,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Traits\Macroable;
 
 use function array_key_last;
+use function array_search;
 use function is_iterable;
 
 class Bag
@@ -55,8 +56,8 @@ class Bag
             // The method is also used to put alerts from the session. Because
             // of that, we will check if it already has a persistent key and,
             // if it has one, we will add it to the internal map of alerts.
-            if ($key = $item->getPersistenceKey()) {
-                $this->persisted[$key] = $index;
+            if (null !== $key = $item->getPersistenceKey()) {
+                $this->markPersisted($key, $index);
             }
 
             $item->setAlertBag($this);
@@ -82,8 +83,17 @@ class Bag
      */
     public function markPersisted(string $key, int $index): static
     {
-        // Find if there is a key already for the persisted alert and replace it.
-        $this->abandon($key);
+        // If another alert already holds this key, it gets replaced by this one.
+        $previous = $this->whichPersistent($key);
+
+        if (null !== $previous && $previous !== $index) {
+            $this->alerts->forget($previous);
+        }
+
+        // If this alert was persisted under another key, that key is released.
+        if (false !== $oldKey = array_search($index, $this->persisted, true)) {
+            unset($this->persisted[$oldKey]);
+        }
 
         $this->persisted[$key] = $index;
 
@@ -130,5 +140,6 @@ class Bag
     public function flush(): void
     {
         $this->alerts = new Collection();
+        $this->persisted = [];
     }
 }

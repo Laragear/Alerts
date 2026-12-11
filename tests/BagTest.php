@@ -58,4 +58,68 @@ class BagTest extends TestCase
         static::assertTrue($this->bag->hasPersistent('foo'));
         static::assertFalse($this->bag->hasPersistent('bar'));
     }
+
+    public function test_flush_forgets_persisted_keys(): void
+    {
+        TestAlert::push()->persistAs('foo');
+
+        $this->bag->flush();
+
+        $other = TestAlert::push();
+
+        static::assertFalse($this->bag->hasPersistent('foo'));
+        static::assertSame([], $this->bag->getPersisted());
+        static::assertFalse($this->bag->abandon('foo'));
+        static::assertSame($other, $this->bag->collect()[0]);
+    }
+
+    public function test_persisting_with_same_key_twice_keeps_alert(): void
+    {
+        TestAlert::push()->persistAs('foo')->persistAs('foo');
+
+        static::assertCount(1, $this->bag->collect());
+        static::assertTrue($this->bag->hasPersistent('foo'));
+    }
+
+    public function test_persisting_with_new_key_forgets_old_key(): void
+    {
+        $alert = TestAlert::push()->persistAs('foo')->persistAs('bar');
+
+        static::assertFalse($this->bag->hasPersistent('foo'));
+        static::assertFalse($this->bag->abandon('foo'));
+        static::assertSame($alert, $this->bag->collect()[0]);
+        static::assertTrue($this->bag->hasPersistent('bar'));
+    }
+
+    public function test_persists_with_falsy_key(): void
+    {
+        $bag = new Bag();
+
+        $bag->add(unserialize(serialize(TestAlert::make()->persistAs('0'))));
+
+        static::assertTrue($bag->hasPersistent('0'));
+    }
+
+    public function test_persists_alert_before_adding_it_to_bag(): void
+    {
+        $alert = TestAlert::make()->persistAs('foo');
+
+        static::assertNull($alert->getAlertBag());
+        static::assertFalse($this->bag->hasPersistent('foo'));
+
+        $alert->pushToBag();
+
+        static::assertTrue($this->bag->hasPersistent('foo'));
+        static::assertSame($alert, $this->bag->collect()[0]);
+
+        $alert->abandon('foo');
+    }
+
+    public function test_abandons_alert_before_adding_it_to_bag(): void
+    {
+        $alert = TestAlert::make()->persistAs('foo')->abandon('foo')->pushToBag();
+
+        static::assertFalse($this->bag->hasPersistent('foo'));
+        static::assertNull($alert->getPersistenceKey());
+    }
 }

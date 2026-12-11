@@ -90,7 +90,7 @@ class Builder
                 return false;
             } elseif (is_array($this->persisted) && ! in_array($alert->getPersistenceKey(), $this->persisted, true)) {
                 return false;
-            } elseif (is_bool($this->persisted) && $this->persisted !== (bool) $alert->getPersistenceKey()) {
+            } elseif (is_bool($this->persisted) && $this->persisted !== (null !== $alert->getPersistenceKey())) {
                 return false;
             }
         }
